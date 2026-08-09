@@ -288,7 +288,7 @@ The above examples are all for the combination of pull streaming/Guo's boundary 
   </video>
 </div>
 
-## Nested grid (tentative)
+## Nested grid
 
 ```{caution}
 Only push/bounce-back combination is allowed for the nested grid algorithm implemented. Push is slower than pull. Further study is required. 
@@ -371,6 +371,9 @@ files.download(zip_filename)
 ```
 
 Cloned and dumped files will be deleted when sessions are terminated. Consider to mount google drive to keep them. 
+
+### Export images
+Even on Colab, `ti.tools.imwrite` can be used to export image buffer into png. See `examples/cavity2d_bb_Colab.py`, in which a rendering kernel similar to `lb_utils/render.py` is defined to write `img_buffer` as png. 
 
 ### MLUPS bench with Colab
 
