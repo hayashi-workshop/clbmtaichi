@@ -506,5 +506,8 @@ Predicted vorticity (Paraview) and velocity (GGUI) fields are shown below. The n
 
 The same setting for the sphere case is used, but a square plate is placed in this case. This example can also be found in `example` directory; `examples/nested3d_plate.py`, which may take 5 hours with Colab G4. 
 <div style="max-width: 100%; display: flex; gap: 10px;">
-  <img src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_plate_vtk.png" style="max-width: 100%; height: auto; object-fit: contain;">
+  <img src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_plate_vtk.png" style="max-width: 68.5%; height: auto; object-fit: contain;">
+  <video class="responsive-video" controls playsinline poster="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_plate-0050000.png" style="max-width: 31.5%; height: auto; object-fit: contain;">
+    <source src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_plate_nd3.mp4" type="video/mp4">
+  </video>
 </div>

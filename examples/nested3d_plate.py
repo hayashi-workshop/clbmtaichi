@@ -59,11 +59,40 @@ obstacle.apply_to_mask(tree) # mask all levels
 
 print(export_tree_info(tree)) # info will be sent to "tree_info.txt"
 
+# from lb_utils/render.py
+@ti.kernel
+def render_velocity(img_buffer: ti.template(), lbm: ti.template(), k_slice: ti.i32, vmax: ti.f32):
+    for I in ti.grouped(img_buffer):
+        Imap = ti.Vector((I[0], I[1], k_slice))
+        img_buffer[I] = apply_colormap_velocity( lbm.vel[Imap].norm(), vmax )
+        if lbm.mask[Imap] > 0:
+            img_buffer[I] = tm.vec3(1.0)
+
+@ti.func
+def apply_colormap_velocity(v, vmax):
+    t_v = (v) / (vmax) # t_v = (v - self.vmin) / (self.vmax - self.vmin)
+    t_v = tm.clamp(t_v, 0.0, 1.0)
+    # plasma (dark purple->purple->red-orange->yellow)
+    color = tm.vec3(0.0)
+    if t_v < 0.33:
+        color = tm.mix(tm.vec3(0.05, 0.02, 0.53), tm.vec3(0.49, 0.01, 0.56), t_v * 3)
+    elif t_v < 0.66:
+        color = tm.mix(tm.vec3(0.49, 0.01, 0.56), tm.vec3(0.88, 0.26, 0.2), (t_v - 0.33) * 3)
+    else:
+        color = tm.mix(tm.vec3(0.88, 0.26, 0.2), tm.vec3(0.94, 0.9, 0.13), (t_v - 0.66) * 3)
+
+    return color
+        
+img_buffer = ti.Vector.field(3, dtype=ti.f32, shape=(nd3[0], nd3[1])) # set (w, h) pix window
+
 step, step_end = 0, 50000 # |--- run your simulation ---> #
 while step < step_end:
     tree.run() # recursive run
     step += 1
-    if step % 100 == 0:
+    if step % 50 == 0:
         print(f"current step {step}")
+
+        render_velocity(img_buffer, lbm3, k_slice=nd3[2]//2+90, vmax=u*1.25)
+        ti.tools.imwrite(img_buffer.to_numpy(), f"output/nested3d_plate-{step:07d}.png")
 
 save_vtk(tree, step, f"./output/nested3d_plate") # read pvd file to import multi-grids in Paraview
