@@ -504,7 +504,7 @@ Predicted vorticity (Paraview) and velocity (GGUI) fields are shown below. The n
   <img src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_L4_Q.png" style="max-width: 40.6%; height: auto; object-fit: contain;">
 </div>
 
-The same setting for the sphere case is used, but a square plate is placed in this case. This example can also be found in `example` directory; `examples/nested3d_plate.py`, which may take 5 hours with Colab G4. 
+The same setting for the sphere case is used, but a square plate is placed in this case. This example can also be found in `example` directory; `examples/nested3d_plate.py`, which may take 5 hours with Colab G4. The left panel shows the velocity field on a cross section across an edge of the plate (@50,000 global step) visualized using ParaView and the right one is the velocity field in the finest domain, `nd3`, exported via `ti.tools.imwrite`. 
 <div style="max-width: 100%; display: flex; gap: 10px;">
   <img src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_plate_vtk.png" style="max-width: 68.5%; height: auto; object-fit: contain;">
   <video class="responsive-video" controls playsinline poster="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/nested3d_plate-0050000.png" style="max-width: 31.5%; height: auto; object-fit: contain;">
