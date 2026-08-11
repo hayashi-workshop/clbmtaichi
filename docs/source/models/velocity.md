@@ -177,3 +177,46 @@ m000 = compute_moment_expr( (0,0,0) )
 m100 = compute_moment_expr( (1,0,0) )
 display(m100/m000)
 ```
+
+
+## Derived velocity sets
+
+Although `clbmtaichi` supports only D2Q9 and D3Q27, it would be worth showing that another velocity sets can be derived from them. 
+
+### D3Q19 
+
+```{admonition} Example with [cumulant_moment_exprs.ipynb](https://github.com/hayashi-workshop/clbmtaichi/blob/main/generator/cumulant_moment_exprs.ipynb)
+
+```python 
+dim = 3
+vectors27 = create_vectors(dim=dim)
+
+Q = 19
+vectors19 = vectors27[:Q]
+display( sp.Matrix(vectors19).T )
+```
+
+### D3Q15 
+
+```{admonition} Example with [cumulant_moment_exprs.ipynb](https://github.com/hayashi-workshop/clbmtaichi/blob/main/generator/cumulant_moment_exprs.ipynb)
+
+```python 
+vectors15 = [vec for vec in vectors27 if sum(c**2 for c in vec) != 2]
+display( sp.Matrix(vectors15).T )
+```
+
+### D3Q7 and D2Q5
+
+```{admonition} Example with [cumulant_moment_exprs.ipynb](https://github.com/hayashi-workshop/clbmtaichi/blob/main/generator/cumulant_moment_exprs.ipynb)
+
+```python
+vectors7 = vectors27[:7]
+display( sp.Matrix(vectors7).T )
+
+dim = 2
+vectors9 = create_vectors(dim=dim)
+
+Q = 5
+vectors5 = vectors9[:Q]
+display( sp.Matrix(vectors5).T ) 
+```

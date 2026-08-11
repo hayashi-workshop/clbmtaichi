@@ -312,3 +312,102 @@ for j in (1,2,3)[:dim]:
 F2 = sp.Matrix( np.array(ft).reshape(dim, dim) )
 display(F2)
 ```
+
+## Weights for derived velocity sets 
+
+We demonstrate how we can derive the weights from the constraints: Eqs. {eq}`eq:eq_sum_w`, {eq}`eq:eq_sum_ccw`, {eq}`eq:eq_eq_sum_ccccw`, and the symmetry condition at the odd orders. The following function solves the set of equations for the constraints for a given velocity set. The function works for D2Q9, D3Q27 and the dervied velocity sets, i.e., D2Q5, D3Q7, D3Q15 and D3Q19. 
+
+```{admonition} Example with [cumulant_moment_exprs.ipynb](https://github.com/hayashi-workshop/clbmtaichi/blob/main/generator/cumulant_moment_exprs.ipynb)
+
+```python
+from itertools import combinations_with_replacement
+
+def create_weights(vectors):
+    num_pops = len(vectors) # Q
+    dim = len(vectors[0]) # dimension
+
+    w_syms = sp.symbols([f'w{i}' for i in range(num_pops)]) # weight symbols
+    cs2 = sp.symbols('cs2') # square of speed of sound
+    
+    equations = [] # list of constraints to be solved
+
+    # 0th-order constraint: sum w_{i} = 1
+    equations.append(sum(w_syms) - 1)
+    
+    spatial_indices = list(range(dim)) # x->0, y->1, z->2
+
+    delta_K = sp.eye(dim) # Kronecker's delta
+
+    # 2nd-order constraint: sum w_{i} c_{i alpha} c_{i beta} = cs2 delta_{alpha beta}
+    for suffix2 in combinations_with_replacement(spatial_indices, 2):
+        alpha, beta = suffix2
+        lhs = sum(w_syms[i] * v[alpha] * v[beta] for i, v in enumerate(vectors))
+        rhs = cs2 if alpha == beta else 0
+        equations.append(lhs - rhs)
+
+    is_minimal_ade_model = (num_pops == 5 and dim == 2) or (num_pops == 7 and dim == 3)
+
+    if not is_minimal_ade_model:
+        # 4th-order constraint: sum w_{i} c_{i alpha} c_{i beta} c_{i gamma} c_{i delta} = cs^4 (delta_{alpha beta} delta_{gamma delta} + delta_{alpha gamma} delta_{beta delta} + delta_{alpha delta} delta_{beta gamma} )
+        for suffix4 in combinations_with_replacement(spatial_indices, 4):
+            alpha, beta, gamma, delta = suffix4
+            lhs = sum(w_syms[i] * v[alpha] * v[beta] * v[gamma] * v[delta] for i, v in enumerate(vectors))        
+            rhs = (cs2**2) * (
+                delta_K[alpha, beta]  * delta_K[gamma, delta] + 
+                delta_K[alpha, gamma] * delta_K[beta, delta] + 
+                delta_K[alpha, delta] * delta_K[beta, gamma]
+            )
+            equations.append(lhs - rhs)
+    else:
+        equations.append(w_syms[0] - sp.Rational(1, dim + 1))
+        
+    # constraints by symmetry
+    p_groups = {}
+    for i, v in enumerate(vectors):
+        p = sum(c**2 for c in v)
+        p_groups.setdefault(p, []).append(w_syms[i])
+        
+    for p, syms in p_groups.items():
+        base_sym = syms[0]
+        for sym in syms[1:]:
+            equations.append(sym - base_sym)
+
+    if num_pops == 27:# supplemental to reduce degree of freedom in D3Q27
+        equations.append(
+            p_groups[3][0] - sp.Rational(1, 216)
+        )    
+
+    # list of unknowns
+    unknowns = list(w_syms) + [cs2]
+
+    # solve set of equations to find weights
+    solutions = sp.solve(equations, unknowns, dict=True)
+    
+    if not solutions:
+        raise ValueError("No valid solution was found.")
+
+    # find "valid" solution to avoid solutions like cs2 = 0, w0=26/27 etc.
+    valid_sol = next(sol for sol in solutions if cs2 in sol and sol[cs2].is_number and sol[cs2] > 0)
+
+    return [valid_sol[w] for w in w_syms], valid_sol[cs2] # or return {w: valid_sol[w] for w in w_syms}
+```
+
+
+```{admonition} Example with [cumulant_moment_exprs.ipynb](https://github.com/hayashi-workshop/clbmtaichi/blob/main/generator/cumulant_moment_exprs.ipynb)
+
+```python 
+dim = 3
+vectors27 = create_vectors(dim=dim)
+
+weights27, cs2 = create_weights(vectors27)
+display( Eq(sp.Symbol('c_{s}^2'), cs2), sp.Matrix(weights27).T )
+```
+
+```{admonition} Example with [cumulant_moment_exprs.ipynb](https://github.com/hayashi-workshop/clbmtaichi/blob/main/generator/cumulant_moment_exprs.ipynb)
+
+```python 
+vectors7 = vectors27[:7]
+
+weights7, cs2 = create_weights(vectors7)
+display( Eq(sp.Symbol('c_{s}^2'), cs2), sp.Matrix(weights7).T )
+```
