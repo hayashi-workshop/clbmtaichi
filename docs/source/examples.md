@@ -397,8 +397,11 @@ CPU (EPYC 9B45 24cores/48threads) vs. G4 GPU (NVIDIA RTX Pro 6000 Blackwell Serv
 
 `examples/cavity3d_513.py` is a demonstration of 3D lid-driven cavity flow run on Google Colab. 513x513x513 (135M) nodes for Re = 10,000. Cumulant collision kernel with pull-streaming + Guo's boundary condition. Recommended reducing the domain size for test. 
 
+The left panel shows vorticity-magnitude contours at 500,000 step visualized using ParaView from vtr file. The right mp4 shows the velocity magnitude in the xy, zx and yz cross sections; for this video file `ti.tools.imwrite` was used to create png files during the simulation. 
+
 <div style="max-width: 100%; display: flex; gap: 10px;">
-  <img src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/cavity3d_513_500000.jpeg" style="max-width: 75%; height: auto; object-fit: contain;">
+  <img src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/cavity3d_513_500000.jpeg" style="max-width: 25%; height: auto; object-fit: contain;">
+  <video class="responsive-video" controls playsinline poster="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/cavity3d_cube-0050000-resized.png" style="max-width: 75%; height: auto; object-fit: contain;">
+    <source src="https://www.lab.kobe-u.ac.jp/eng-mfd/clbmtaichi/cavity3d_cube-resized.mp4" type="video/mp4">
+  </video>
 </div>
-
-
