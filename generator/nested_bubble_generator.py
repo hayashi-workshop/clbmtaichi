@@ -448,6 +448,9 @@ for dim, drho_mode in itertools.product(dims, rmodes):
         sp.diff(advection_terms[vel], coord)
         for vel, coord in zip(vel_names, coord_names)
     )
+    #print("div_u_dot_nabla_u", div_u_dot_nabla_u)
+    #div_u_dot_nabla_u = sp.diff(advection_terms['u'], x) + sp.diff(advection_terms['v'], y)
+    #print("div_u_dot_nabla_u", div_u_dot_nabla_u)
 
     div_u_dot_nabla_u = sp.diff(advection_terms['u'], x) + sp.diff(advection_terms['v'], y)
 
@@ -459,7 +462,14 @@ for dim, drho_mode in itertools.product(dims, rmodes):
     div_adv_term_name = 'div_adv_term'
     div_adv_term = sp.Symbol(div_adv_term_name)
     rho_expr = interpolation_rho_exprs['rho']
-    laplacian_rho = sp.diff(rho_expr, x, 2) + sp.diff(rho_expr, y, 2)
+
+    #laplacian_rho = sp.diff(rho_expr, x, 2) + sp.diff(rho_expr, y, 2)
+    #print("laplacian_rho", laplacian_rho)
+    laplacian_rho = sum(
+        sp.diff(rho_expr, coord, 2)
+        for coord in coord_names
+    )
+    #print("laplacian_rho", laplacian_rho)
 
     eq_laplace_rho = laplacian_rho + div_adv_term # laplacian rho = - 3 rho0 div u dot nabla u
 

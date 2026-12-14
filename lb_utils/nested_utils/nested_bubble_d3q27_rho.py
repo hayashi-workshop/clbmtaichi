@@ -4,6 +4,7 @@ import taichi as ti
 import taichi.math as tm
 
 INV_3 = 1.0/3.0
+INV_6 = 1.0/6.0
 
 Macrovars = ti.types.struct(rho=float, u=float, v=float, w=float)
 Cumulants = ti.types.struct(c200=float, c020=float, c110=float, c002=float, c101=float, c011=float)
@@ -314,17 +315,17 @@ def compute_interpolation_coeffs(f: ti.template(), I, omega):
     )
     div_adv_term = 6*u_coeffs.C0*u_coeffs.Cx2 + 3*u_coeffs.C0*v_coeffs.Cxy + 3*u_coeffs.Cx**2 + 3*u_coeffs.Cxy*v_coeffs.C0 + 3*u_coeffs.Cxz*w_coeffs.C0 + 6*u_coeffs.Cy*v_coeffs.Cx + 3*u_coeffs.Cz*w_coeffs.Cx + 6*v_coeffs.C0*v_coeffs.Cy2 + 3*v_coeffs.Cy**2 + 3*v_coeffs.Cyz*w_coeffs.C0 + 3*v_coeffs.Cz*w_coeffs.Cy
     rho_coeffs = Coeffs(
-        C0 = 3*div_adv_term * 0.0625 + rho_mmm * 0.125 + rho_mmp * 0.125 + rho_mpm * 0.125 + rho_mpp * 0.125 + rho_pmm * 0.125 + rho_pmp * 0.125 + rho_ppm * 0.125 + rho_ppp * 0.125,
+        C0 = div_adv_term * 0.125 + rho_mmm * 0.125 + rho_mmp * 0.125 + rho_mpm * 0.125 + rho_mpp * 0.125 + rho_pmm * 0.125 + rho_pmp * 0.125 + rho_ppm * 0.125 + rho_ppp * 0.125,
         Cx = xr0 - xr1 - xr6 - xr9,
         Cy = -xr10 - xr6 - xr7 + xr8,
         Cxy = xr11 + xr12 + xr17 + xr20,
-        Cx2 = -div_adv_term * 0.25,
-        Cy2 = -div_adv_term * 0.25,
+        Cx2 = -div_adv_term * INV_6,
+        Cy2 = -div_adv_term * INV_6,
         Cz = -xr10 - xr2 - xr3 - xr4 + xr5 - xr9,
         Cxz = xr17 + xr18 + xr19 + xr21,
         Cyz = xr13 + xr14 + xr15 + xr16 + xr20 + xr21,
         Cxyz = -rho_mmm + rho_mmp + rho_mpm - rho_mpp + rho_pmm - rho_pmp - rho_ppm + rho_ppp,
-        Cz2 = -div_adv_term * 0.25,
+        Cz2 = -div_adv_term * INV_6,
     )
     return SCoeffs(rho_coeffs=rho_coeffs, u_coeffs=u_coeffs, v_coeffs=v_coeffs, w_coeffs=w_coeffs)
 
